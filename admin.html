@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrushApps — Админ-панель</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  background:#100d1c;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+main{max-width:650px;margin:auto}
+h1{color:#bd8cff}
+.card{
+  background:#211a32;
+  padding:20px;
+  border-radius:16px;
+  margin:16px 0;
+}
+input,textarea,select,button{
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  border:0;
+  border-radius:9px;
+  font-size:15px;
+}
+input,textarea,select{
+  background:#302744;
+  color:white;
+}
+button{
+  background:#9856ed;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+.secondary{background:#49365f}
+.app{
+  background:#302744;
+  padding:14px;
+  border-radius:12px;
+  margin:10px 0;
+}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>CrushApps Admin</h1>
+<p>Панель управления магазином</p>
+
+<section id="loginBox" class="card">
+<h2>Вход администратора</h2>
+
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Пароль">
+
+<button onclick="loginAdmin()">Войти</button>
+<p id="loginMsg"></p>
+</section>
+
+<section id="adminPanel" class="hidden">
+
+<div class="card">
+<h2>Добавить приложение</h2>
+
+<input id="appName" placeholder="Название приложения">
+
+<textarea id="appDescription"
+placeholder="Описание приложения"></textarea>
+
+<input id="appVersion" placeholder="Версия">
+
+<select id="appCategory">
+<option value="games">Игры</option>
+<option value="apps">Приложения</option>
+<option value="ipa">IPA</option>
+</select>
+
+<p>Иконка приложения:</p>
+<input id="iconFile" type="file" accept="image/*">
+
+<p>IPA-файл:</p>
+<input id="ipaFile" type="file" accept=".ipa">
+
+<button onclick="saveApp()">Сохранить приложение</button>
+
+<button class="secondary" onclick="resetForm()">
+Очистить форму
+</button>
+
+<p id="saveMsg"></p>
+</div>
+
+<div class="card">
+<h2>Мои приложения</h2>
+<div id="appList">Загрузка...</div>
+</div>
+
+<button class="secondary" onclick="logoutAdmin()">
+Выйти из аккаунта
+</button>
+
+</section>
+
+</main>
+
+<script>
+
+// =====================================
+// ВСТАВЬ СВОИ ДВА ЗНАЧЕНИЯ SUPABASE
+// =====================================
+
+const SUPABASE_URL = "https://edxpxebtgpkqpmwsmiis.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fXABuyxLWeUZBfIMVffMKw_OeUpeZsG";
+
+// =====================================
+// НИЖЕ НИЧЕГО МЕНЯТЬ НЕ НУЖНО
+// =====================================
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let editingId = null;
+
+async function loginAdmin(){
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("loginMsg");
+
+  msg.textContent = "Проверка...";
+
+  const {error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    msg.textContent = "Ошибка: " + error.message;
+    return;
+  }
+
+  await checkAdmin();
+}
+
+async function checkAdmin(){
+
+  const {data:{user}} = await db.auth.getUser();
+
+  if(!user){
+    showLogin();
+    return;
+  }
+
+  const {data,error} = await db
+    .from("crushapps_admins")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error || !data){
+    await db.auth.signOut();
+    showLogin();
+    document.getElementById("loginMsg").textContent =
+      "У этого аккаунта нет прав администратора.";
+    return;
+  }
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+
+  loadApps();
+}
+
+function showLogin(){
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("adminPanel").classList.add("hidden");
+}
+
+async function uploadFile(file){
+
+  if(!file) return null;
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path = crypto.randomUUID() + "-" + safeName;
+
+  const {error} = await db.storage
+    .from("crushapps-files")
+    .upload(path,file);
+
+  if(error) throw error;
+
+  return path;
+}
+
+async function saveApp(){
+
+  const msg = document.getElementById("saveMsg");
+  msg.textContent = "Сохраняю...";
+
+  try{
+
+    const name = document.getElementById("appName").value.trim();
+    const description = document.getElementById("appDescription").value;
+    const version = document.getElementById("appVersion").value;
+    const category = document.getElementById("appCategory").value;
+
+    const iconFile = document.getElementById("iconFile").files[0];
+    const ipaFile = document.getElementById("ipaFile").files[0];
+
+    if(!name){
+      throw new Error("Введи название приложения.");
+    }
+
+    const app = {
+      name,
+      description,
+      version,
+      category
+    };
+
+    if(iconFile){
+      app.icon_url = await uploadFile(iconFile);
+    }
+
+    if(ipaFile){
+      app.download_url = await uploadFile(ipaFile);
+    }
+
+    let result;
+
+    if(editingId){
+      result = await db
+        .from("apps")
+        .update(app)
+        .eq("id",editingId);
+    }else{
+      result = await db
+        .from("apps")
+        .insert(app);
+    }
+
+    if(result.error) throw result.error;
+
+    msg.textContent = "Приложение успешно сохранено!";
+
+    resetForm();
+    await loadApps();
+
+  }catch(error){
+
+    msg.textContent = "Ошибка: " + error.message;
+
+  }
+}
+
+function resetForm(){
+
+  editingId = null;
+
+  document.getElementById("appName").value = "";
+  document.getElementById("appDescription").value = "";
+  document.getElementById("appVersion").value = "";
+  document.getElementById("appCategory").value = "games";
+  document.getElementById("iconFile").value = "";
+  document.getElementById("ipaFile").value = "";
+}
+
+async function loadApps(){
+
+  const list = document.getElementById("appList");
+  list.textContent = "Загрузка...";
+
+  const {data,error} = await db
+    .from("apps")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.textContent = error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data.length){
+    list.textContent = "Приложений пока нет.";
+    return;
+  }
+
+  data.forEach(app => {
+
+    const div = document.createElement("div");
+    div.className = "app";
+
+    const title = document.createElement("h3");
+    title.textContent = app.name + " — " + (app.version || "");
+    div.appendChild(title);
+
+    const description = document.createElement("p");
+    description.textContent = app.description || "";
+    div.appendChild(description);
+
+    const edit = document.createElement("button");
+    edit.textContent = "Редактировать";
+    edit.onclick = () => editApp(app);
+    div.appendChild(edit);
+
+    const del = document.createElement("button");
+    del.textContent = "Удалить";
+    del.className = "secondary";
+    del.onclick = () => deleteApp(app);
+    div.appendChild(del);
+
+    list.appendChild(div);
+
+  });
+}
+
+function editApp(app){
+
+  editingId = app.id;
+
+  document.getElementById("appName").value = app.name || "";
+  document.getElementById("appDescription").value = app.description || "";
+  document.getElementById("appVersion").value = app.version || "";
+  document.getElementById("appCategory").value = app.category || "apps";
+
+  document.getElementById("saveMsg").textContent =
+    "Редактирование приложения. Новые файлы загружай только если хочешь заменить старые.";
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteApp(app){
+
+  if(!confirm("Удалить приложение?")) return;
+
+  const paths = [app.icon_url,app.download_url].filter(Boolean);
+
+  if(paths.length){
+    const {error:storageError} = await db.storage
+      .from("crushapps-files")
+      .remove(paths);
+
+    if(storageError){
+      alert("Не удалось удалить файлы: " + storageError.message);
+      return;
+    }
+  }
+
+  const {error} = await db
+    .from("apps")
+    .delete()
+    .eq("id",app.id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  loadApps();
+}
+
+async function logoutAdmin(){
+
+  await db.auth.signOut();
+  location.reload();
+}
+
+checkAdmin();
+
+</script>
+
+</body>
+</html>
