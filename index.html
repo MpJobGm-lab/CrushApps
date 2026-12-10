@@ -1,1 +1,78 @@
-s
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrushApps</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #10111a;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 22px;
+  background: #191b29;
+  text-align: center;
+}
+h1 { color: #a78bfa; }
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+nav button, .app button {
+  background: #8b5cf6;
+  color: white;
+  border: 0;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+main { padding: 20px; max-width: 700px; margin: auto; }
+.app {
+  background: #202236;
+  padding: 20px;
+  border-radius: 18px;
+  margin-top: 20px;
+}
+select {
+  padding: 9px;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>CrushApps</h1>
+<p>Твой магазин приложений</p>
+<nav>
+<button onclick="setLang('ru')">🇷🇺 Русский</button>
+<button onclick="setLang('en')">🇬🇧 English</button>
+</nav>
+</header>
+<main>
+<h2 id="heading">Популярные приложения</h2>
+<div class="app">
+<h3>Добро пожаловать в CrushApps!</h3>
+<p id="description">Здесь ты найдёшь приложения и IPA-файлы.</p>
+<button id="download" onclick="alert('Скоро здесь появятся приложения!')">Скоро</button>
+</div>
+</main>
+<script>
+function setLang(lang) {
+ if (lang === 'en') {
+  document.getElementById('heading').textContent = 'Popular apps';
+  document.getElementById('description').textContent = 'Find apps and IPA files here.';
+  document.getElementById('download').textContent = 'Coming soon';
+ } else {
+  document.getElementById('heading').textContent = 'Популярные приложения';
+  document.getElementById('description').textContent = 'Здесь ты найдёшь приложения и IPA-файлы.';
+  document.getElementById('download').textContent = 'Скоро';
+ }
+}
+</script>
+</body>
+</html>
