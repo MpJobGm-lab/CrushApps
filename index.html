@@ -558,7 +558,7 @@ function renderApps(){
 // =================================
 
 function showDetails(id){
- const app=apps.find(item=>String(item.id)===String(id));;
+ const app=apps.find(item=>String(item.id)===String(id));
  if(!app)return;
 
  const t=translations[language];
@@ -596,7 +596,7 @@ function closeOutside(event){
 // =================================
 
 function downloadApp(id){
- const app=apps.find(item=>item.id===id);
+ const app=apps.find(item=>String(item.id)===String(id));
  if(!app || !app.download){
   alert(translations[language].unavailable);
   return;
