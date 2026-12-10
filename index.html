@@ -5,269 +5,131 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090b14">
-<meta name="description" content="CrushApps — магазин приложений и игр для iPhone.">
-<title>CrushApps — App Store</title>
+<meta name="description" content="CrushApps — каталог файлов, установщиков и сертификатов.">
+<title>CrushApps</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --bg:#090b14;
-  --panel:#121626;
-  --card:#171d30;
-  --purple:#9065ff;
-  --text:#ffffff;
-  --muted:#929bb4;
-  --border:#252c42;
+:root{
+ --bg:#090b14;
+ --panel:#121626;
+ --card:#171d30;
+ --purple:#9065ff;
+ --text:#fff;
+ --muted:#929bb4;
+ --border:#252c42;
 }
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
 }
-button,input {font:inherit}
-button {cursor:pointer}
-header {
-  position:sticky;
-  top:0;
-  z-index:10;
-  background:rgba(9,11,20,.94);
-  backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--border);
+button,input{font:inherit}
+button{cursor:pointer}
+header{
+ position:sticky;top:0;z-index:10;
+ background:rgba(9,11,20,.94);
+ backdrop-filter:blur(16px);
+ border-bottom:1px solid var(--border);
 }
-.top {
-  max-width:1100px;
-  margin:auto;
-  padding:15px 20px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
+.top{
+ max-width:1100px;margin:auto;padding:15px 20px;
+ display:flex;align-items:center;justify-content:space-between;
 }
-.logo {
-  font-size:25px;
-  font-weight:900;
-  letter-spacing:-1px;
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--purple)}
+.lang,.category{
+ background:var(--card);border:1px solid var(--border);
+ color:white;padding:10px 13px;border-radius:12px;
 }
-.logo span {color:var(--purple)}
-.lang {
-  background:var(--card);
-  border:1px solid var(--border);
-  color:white;
-  padding:10px 13px;
-  border-radius:12px;
+main{max-width:1100px;margin:auto;padding:25px 20px 70px}
+.hero{
+ background:linear-gradient(125deg,#30205e,#171d39 65%,#111426);
+ border:1px solid #49347b;padding:35px 25px;
+ border-radius:25px;margin:15px 0 28px;
 }
-main {
-  max-width:1100px;
-  margin:auto;
-  padding:25px 20px 70px;
+.hero small{color:#c8b7ff;font-weight:bold;letter-spacing:2px}
+.hero h1{font-size:clamp(34px,7vw,55px);margin:13px 0}
+.hero p{color:#d0c8e8;line-height:1.6}
+.hero-icon{font-size:55px;margin-top:10px}
+.search{
+ width:100%;background:var(--panel);
+ border:1px solid var(--border);border-radius:15px;
+ color:white;padding:16px;outline:none;margin-bottom:22px;
 }
-.hero {
-  background:linear-gradient(125deg,#30205e,#171d39 65%,#111426);
-  border:1px solid #49347b;
-  padding:35px 25px;
-  border-radius:25px;
-  margin:15px 0 28px;
-  overflow:hidden;
+.search:focus{border-color:var(--purple)}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;
+ padding-bottom:12px;margin-bottom:18px;
 }
-.hero small {
-  color:#c8b7ff;
-  font-weight:bold;
-  letter-spacing:2px;
+.category{flex-shrink:0;color:var(--muted)}
+.category.active{background:var(--purple);color:white;border-color:var(--purple)}
+.section-title{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:25px 0 16px;
 }
-.hero h1 {
-  font-size:clamp(34px,7vw,55px);
-  margin:13px 0;
-  letter-spacing:-2px;
+.section-title h2{font-size:21px;margin:0}
+.section-title span{font-size:12px;color:var(--muted)}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+ gap:15px;
 }
-.hero p {
-  color:#d0c8e8;
-  line-height:1.6;
-  max-width:480px;
+.app{
+ background:var(--card);border:1px solid var(--border);
+ border-radius:19px;padding:17px;
 }
-.hero .hero-icon {
-  font-size:60px;
-  margin-top:10px;
+.app-top{display:flex;gap:13px;align-items:center}
+.app-icon{
+ width:62px;height:62px;flex-shrink:0;border-radius:17px;
+ background:linear-gradient(135deg,#6040ad,#302451);
+ display:grid;place-items:center;overflow:hidden;font-size:30px;
 }
-.search {
-  width:100%;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:15px;
-  color:white;
-  padding:16px;
-  outline:none;
-  margin-bottom:22px;
+.app-icon img{width:100%;height:100%;object-fit:cover}
+.app h3{margin:0 0 5px;font-size:17px;overflow-wrap:anywhere}
+.app-category{font-size:12px;color:var(--muted)}
+.app p{color:var(--muted);font-size:13px;line-height:1.5;min-height:40px}
+.meta{font-size:11px;color:var(--muted);margin:12px 0}
+.actions{display:flex;gap:8px}
+.primary,.secondary{
+ border:0;border-radius:11px;padding:11px 13px;font-weight:700;
 }
-.search:focus {border-color:var(--purple)}
-.categories {
-  display:flex;
-  gap:9px;
-  overflow-x:auto;
-  padding-bottom:12px;
-  margin-bottom:18px;
+.primary{background:var(--purple);color:white;flex:1}
+.secondary{background:#292d42;color:white}
+.primary:disabled{opacity:.55;cursor:not-allowed}
+.empty{color:var(--muted);padding:35px;text-align:center;grid-column:1/-1}
+footer{
+ border-top:1px solid var(--border);text-align:center;
+ padding:28px 15px;color:var(--muted);font-size:12px;
 }
-.category {
-  flex-shrink:0;
-  padding:11px 17px;
-  border-radius:12px;
-  border:1px solid var(--border);
-  background:var(--panel);
-  color:var(--muted);
+footer strong{color:white}
+.modal{
+ display:none;position:fixed;inset:0;z-index:30;
+ background:rgba(0,0,0,.8);padding:15px;
+ align-items:center;justify-content:center;
 }
-.category.active {
-  background:var(--purple);
-  color:white;
-  border-color:var(--purple);
+.modal.show{display:flex}
+.modal-content{
+ width:100%;max-width:440px;max-height:85vh;overflow:auto;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:23px;padding:23px;
 }
-.section-title {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin:25px 0 16px;
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.close{background:#292d42;color:white;border:0;padding:9px 13px;border-radius:10px}
+.detail-icon{
+ width:85px;height:85px;object-fit:cover;border-radius:20px;margin:20px 0;
 }
-.section-title h2 {font-size:21px;margin:0}
-.section-title span {font-size:12px;color:var(--muted)}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
-  gap:15px;
+.detail-text{color:var(--muted);line-height:1.7;font-size:14px}
+.notice{
+ border:1px solid var(--border);background:var(--card);
+ border-radius:13px;padding:13px;font-size:12px;
+ color:var(--muted);line-height:1.6;
 }
-.app {
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:19px;
-  padding:17px;
-  transition:.2s;
-}
-.app:active {transform:scale(.98)}
-.app-top {
-  display:flex;
-  gap:13px;
-  align-items:center;
-}
-.app-icon {
-  width:62px;
-  height:62px;
-  flex-shrink:0;
-  border-radius:17px;
-  background:linear-gradient(135deg,#6040ad,#302451);
-  display:grid;
-  place-items:center;
-  font-size:31px;
-}
-.app h3 {margin:0 0 5px;font-size:17px}
-.app-category {font-size:12px;color:var(--muted)}
-.app p {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.5;
-  min-height:40px;
-}
-.meta {
-  font-size:11px;
-  color:var(--muted);
-  margin:12px 0;
-}
-.actions {
-  display:flex;
-  gap:8px;
-}
-.primary,.secondary {
-  border:0;
-  border-radius:11px;
-  padding:11px 13px;
-  font-weight:700;
-}
-.primary {
-  background:var(--purple);
-  color:white;
-  flex:1;
-}
-.secondary {
-  background:#292d42;
-  color:white;
-}
-.primary:disabled {
-  opacity:.55;
-  cursor:not-allowed;
-}
-.empty {
-  color:var(--muted);
-  padding:35px;
-  text-align:center;
-  grid-column:1/-1;
-}
-footer {
-  border-top:1px solid var(--border);
-  text-align:center;
-  padding:28px 15px;
-  color:var(--muted);
-  font-size:12px;
-}
-footer strong {color:white}
-.modal {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:30;
-  background:rgba(0,0,0,.8);
-  padding:15px;
-  align-items:center;
-  justify-content:center;
-}
-.modal.show {display:flex}
-.modal-content {
-  width:100%;
-  max-width:440px;
-  max-height:85vh;
-  overflow:auto;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:23px;
-  padding:23px;
-}
-.modal-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-.close {
-  background:#292d42;
-  color:white;
-  border:0;
-  padding:9px 13px;
-  border-radius:10px;
-}
-.detail-icon {
-  font-size:65px;
-  margin:20px 0;
-}
-.detail-text {
-  color:var(--muted);
-  line-height:1.7;
-  font-size:14px;
-}
-.notice {
-  border:1px solid var(--border);
-  background:var(--card);
-  border-radius:13px;
-  padding:13px;
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.6;
-}
-@media(max-width:500px) {
-  main {padding:17px 14px 50px}
-  .hero {padding:25px 20px}
-  .grid {grid-template-columns:1fr}
-  .top {padding:13px 15px}
-}
-.app-icon img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border-radius:17px;
+@media(max-width:500px){
+ main{padding:17px 14px 50px}
+ .hero{padding:25px 20px}
+ .grid{grid-template-columns:1fr}
+ .top{padding:13px 15px}
 }
 </style>
 </head>
@@ -275,200 +137,132 @@ footer strong {color:white}
 <body>
 
 <header>
-  <div class="top">
-    <div class="logo">Crush<span>Apps</span></div>
-    <button class="lang" id="langBtn" onclick="toggleLanguage()">🇬🇧 English</button>
-  </div>
+ <div class="top">
+  <div class="logo">Crush<span>Apps</span></div>
+  <button class="lang" id="langBtn">🇬🇧 English</button>
+ </div>
 </header>
 
 <main>
 
-  <section class="hero">
-    <small>WELCOME TO CRUSHAPPS</small>
-    <h1 id="heroTitle">Твой мир приложений.</h1>
-    <p id="heroText">Открывай новые приложения, изучай игры и находи программы для своего устройства.</p>
-    <div class="hero-icon">📱 ✨</div>
-  </section>
+ <section class="hero">
+  <small>WELCOME TO CRUSHAPPS</small>
+  <h1 id="heroTitle">Твой мир приложений.</h1>
+  <p id="heroText">Открывай новые файлы, установщики и сертификаты.</p>
+  <div class="hero-icon">📱 ✨</div>
+ </section>
 
-  <input
-    class="search"
-    id="search"
-    type="search"
-    placeholder="🔍 Поиск приложений..."
-    oninput="renderApps()"
-  >
+ <input class="search" id="search" type="search"
+ placeholder="🔍 Поиск..." >
 
-  <div class="categories" id="categories">
-    <button class="category active" data-cat="all" onclick="setCategory('all')">Все</button>
-    <button class="category" data-cat="games" onclick="setCategory('games')">🎮 Игры</button>
-    <button class="category" data-cat="apps" onclick="setCategory('apps')">📲 Программы</button>
-    <button class="category" data-cat="ipa" onclick="setCategory('ipa')">📦 IPA</button>
-  </div>
+ <div class="categories">
+  <button class="category active" data-cat="files">📁 Файлы</button>
+  <button class="category" data-cat="installers">📲 Установщики</button>
+  <button class="category" data-cat="certificates">📜 Сертификаты</button>
+ </div>
 
-  <div class="section-title">
-    <h2 id="catalogTitle">Популярные приложения</h2>
-    <span id="appCount">0 приложений</span>
-  </div>
+ <div class="section-title">
+  <h2 id="catalogTitle">Каталог CrushApps</h2>
+  <span id="appCount">0 элементов</span>
+ </div>
 
-  <div class="grid" id="appGrid"></div>
+ <div class="grid" id="appGrid">
+  <div class="empty">Загрузка каталога...</div>
+ </div>
 
-  <div class="section-title">
-    <h2 id="aboutTitle">О CrushApps</h2>
-  </div>
+ <div class="section-title">
+  <h2 id="aboutTitle">О CrushApps</h2>
+ </div>
 
-  <div class="notice" id="aboutText">
-    CrushApps — независимый каталог приложений. Информация о программах и файлах будет постепенно пополняться.
-  </div>
+ <div class="notice" id="aboutText">
+  CrushApps — каталог файлов, установщиков и сертификатов.
+ </div>
 
 </main>
 
 <footer>
-  <strong>CrushApps</strong><br>
-  <p id="footerText">Твой магазин приложений.</p>
-  © 2026 CrushApps
+ <strong>CrushApps</strong>
+ <p id="footerText">Твой магазин приложений.</p>
+ © 2026 CrushApps
 </footer>
 
-<div class="modal" id="modal" onclick="closeOutside(event)">
-  <div class="modal-content">
-    <div class="modal-head">
-      <strong>CrushApps</strong>
-      <button class="close" onclick="closeModal()">✕</button>
-    </div>
-    <div id="modalBody"></div>
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <div class="modal-head">
+   <strong>CrushApps</strong>
+   <button class="close" id="closeModal">✕</button>
   </div>
+  <div id="modalBody"></div>
+ </div>
 </div>
 
 <script>
+// SUPABASE
+const SUPABASE_URL = "https://edxpxebtgpkqpmwsmiis.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fXABuyxLWeUZBfIMVffMKw_OeUpeZsG";
 
-// =================================
-// КАТАЛОГ ПРИЛОЖЕНИЙ
-// =================================
-//
-// Для добавления приложения скопируй объект
-// и измени его данные.
-//
-// download: "files/example.ipa"
-// Укажи путь после добавления реального IPA-файла
-// в папку files своего репозитория.
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
-let apps = [
- {
-  id:1,
-  name:"Traffic Drive",
-  icon:"🚗",
-  category:"games",
-  version:"1.0",
-  description:"Автомобильная игра. Здесь появится информация о проекте и его версиях.",
-  descriptionEn:"A driving game. Project information and versions will appear here.",
-  download:"",
-  featured:true
- },
- {
-  id:2,
-  name:"Music Player",
-  icon:"🎵",
-  category:"apps",
-  version:"1.0",
-  description:"Музыкальное приложение для прослушивания любимой музыки.",
-  descriptionEn:"A music application for listening to your favorite music.",
-  download:"",
-  featured:true
- },
- {
-  id:3,
-  name:"Puzzle World",
-  icon:"🧩",
-  category:"games",
-  version:"1.0",
-  description:"Коллекция интересных головоломок.",
-  descriptionEn:"A collection of interesting puzzles.",
-  download:"",
-  featured:false
- },
- {
-  id:4,
-  name:"Photo Studio",
-  icon:"📸",
-  category:"apps",
-  version:"1.0",
-  description:"Приложение для работы с фотографиями.",
-  descriptionEn:"An application for working with photos.",
-  download:"",
-  featured:false
- },
- {
-  id:5,
-  name:"IPA Collection",
-  icon:"📦",
-  category:"ipa",
-  version:"1.0",
-  description:"Раздел для приложений в формате IPA.",
-  descriptionEn:"A section for applications in IPA format.",
-  download:"",
-  featured:false
- },
- {
-  id:6,
-  name:"Speed Racing",
-  icon:"🏎️",
-  category:"games",
-  version:"1.0",
-  description:"Гоночная игра. Информация о загрузке появится позже.",
-  descriptionEn:"A racing game. Download information will appear later.",
-  download:"",
-  featured:false
- }
-];
-
-// =================================
-// ЯЗЫК
-// =================================
-
+// ДАННЫЕ
+let apps = [];
 let language = "ru";
-let currentCategory = "all";
+let currentCategory = "files";
+
+const $ = id => document.getElementById(id);
 
 const translations = {
  ru:{
   lang:"🇬🇧 English",
   hero:"Твой мир приложений.",
-  heroText:"Открывай новые приложения, изучай игры и находи программы для своего устройства.",
-  search:"🔍 Поиск приложений...",
-  catalog:"Популярные приложения",
-  all:"Все",games:"🎮 Игры",apps:"📲 Программы",ipa:"📦 IPA",
+  heroText:"Открывай новые файлы, установщики и сертификаты.",
+  search:"🔍 Поиск...",
+  catalog:"Каталог CrushApps",
+  files:"📁 Файлы",
+  installers:"📲 Установщики",
+  certificates:"📜 Сертификаты",
   about:"О CrushApps",
-  aboutText:"CrushApps — независимый каталог приложений. Информация о программах и файлах будет постепенно пополняться.",
+  aboutText:"CrushApps — каталог файлов, установщиков и сертификатов.",
   footer:"Твой магазин приложений.",
   download:"Скачать",
   soon:"Скоро",
-  details:"Подробнее",
-  noResults:"Ничего не найдено. Попробуй другой запрос.",
-  count:"приложений",
+  noResults:"В этом разделе пока ничего нет.",
+  count:"элементов",
   version:"Версия",
-  category:"Категория",
   description:"Описание",
-  unavailable:"Файл пока не добавлен.",
-  types:{games:"Игра",apps:"Программа",ipa:"IPA"}
+  unavailable:"Ссылка пока не добавлена.",
+  types:{
+   files:"Файл",
+   installers:"Установщик",
+   certificates:"Сертификат"
+  }
  },
  en:{
   lang:"🇷🇺 Русский",
   hero:"Your world of apps.",
-  heroText:"Discover new apps, explore games and find programs for your device.",
-  search:"🔍 Search applications...",
-  catalog:"Popular applications",
-  all:"All",games:"🎮 Games",apps:"📲 Apps",ipa:"📦 IPA",
+  heroText:"Explore files, installers and certificates.",
+  search:"🔍 Search...",
+  catalog:"CrushApps Catalog",
+  files:"📁 Files",
+  installers:"📲 Installers",
+  certificates:"📜 Certificates",
   about:"About CrushApps",
-  aboutText:"CrushApps is an independent application catalog. More apps and files will be added over time.",
+  aboutText:"CrushApps is a catalog of files, installers and certificates.",
   footer:"Your application store.",
   download:"Download",
   soon:"Coming soon",
-  details:"Details",
-  noResults:"No results. Try another search.",
-  count:"apps",
+  noResults:"Nothing found in this section.",
+  count:"items",
   version:"Version",
-  category:"Category",
   description:"Description",
-  unavailable:"The file has not been added yet.",
-  types:{games:"Game",apps:"App",ipa:"IPA"}
+  unavailable:"The link has not been added.",
+  types:{
+   files:"File",
+   installers:"Installer",
+   certificates:"Certificate"
+  }
  }
 };
 
@@ -478,208 +272,223 @@ function toggleLanguage(){
 }
 
 function updateLanguage(){
- const t=translations[language];
- document.documentElement.lang=language;
- document.getElementById("langBtn").textContent=t.lang;
- document.getElementById("heroTitle").textContent=t.hero;
- document.getElementById("heroText").textContent=t.heroText;
- document.getElementById("search").placeholder=t.search;
- document.getElementById("catalogTitle").textContent=t.catalog;
- document.getElementById("aboutTitle").textContent=t.about;
- document.getElementById("aboutText").textContent=t.aboutText;
- document.getElementById("footerText").textContent=t.footer;
+ const t = translations[language];
+
+ document.documentElement.lang = language;
+ $("langBtn").textContent = t.lang;
+ $("heroTitle").textContent = t.hero;
+ $("heroText").textContent = t.heroText;
+ $("search").placeholder = t.search;
+ $("catalogTitle").textContent = t.catalog;
+ $("aboutTitle").textContent = t.about;
+ $("aboutText").textContent = t.aboutText;
+ $("footerText").textContent = t.footer;
 
  document.querySelectorAll(".category").forEach(button=>{
-  button.textContent=t[button.dataset.cat];
+  button.textContent = t[button.dataset.cat];
  });
 
  renderApps();
 }
 
-// =================================
-// КАТЕГОРИИ И ПОИСК
-// =================================
-
+// КАТЕГОРИИ
 function setCategory(category){
- currentCategory=category;
+ currentCategory = category;
+
  document.querySelectorAll(".category").forEach(button=>{
-  button.classList.toggle("active",button.dataset.cat===category);
+  button.classList.toggle(
+   "active",
+   button.dataset.cat === category
+  );
  });
+
  renderApps();
 }
 
+// КАРТОЧКИ
 function renderApps(){
- const t=translations[language];
- const query=document.getElementById("search").value.toLowerCase().trim();
+ const t = translations[language];
+ const query = $("search").value.toLowerCase().trim();
 
- const filtered=apps.filter(app=>{
-  const matchesCategory=currentCategory==="all" || app.category===currentCategory;
-  const matchesSearch=(app.name+" "+app.description+" "+app.descriptionEn).toLowerCase().includes(query);
+ const filtered = apps.filter(app=>{
+  const matchesCategory = app.category === currentCategory;
+  const matchesSearch =
+   ((app.name || "") + " " + (app.description || ""))
+   .toLowerCase().includes(query);
+
   return matchesCategory && matchesSearch;
  });
 
- document.getElementById("appCount").textContent=filtered.length+" "+t.count;
+ $("appCount").textContent = filtered.length + " " + t.count;
+ $("appGrid").innerHTML = "";
 
- const grid=document.getElementById("appGrid");
-
- if(filtered.length===0){
-  grid.innerHTML='<div class="empty">'+t.noResults+'</div>';
+ if(!filtered.length){
+  $("appGrid").innerHTML =
+   '<div class="empty">' + t.noResults + '</div>';
   return;
  }
 
- grid.innerHTML=filtered.map(app=>`
-  <article class="app">
-   <div class="app-top">
-    <div class="app-icon">${
- app.icon_url
- ? `<img src="${escapeHTML(app.icon_url)}" alt="">`
- : escapeHTML(app.icon || "📱")
-}</div>
-    <div>
-     <h3>${escapeHTML(app.name)}</h3>
-     <div class="app-category">${t.types[app.category]}</div>
-    </div>
-   </div>
-   <p>${escapeHTML(language==="ru"?app.description:app.descriptionEn)}</p>
-   <div class="meta">${t.version}: ${escapeHTML(app.version)}</div>
-   <div class="actions">
-    <button class="primary"onclick="downloadApp('${app.id}')"
-    " ${app.download?"":"disabled"}>
-     ${app.download?t.download:t.soon}
-    </button>
-    <button class="secondary" onclick="showDetails(${app.id})">ⓘ</button>
-   </div>
-  </article>
- `).join("");
+ filtered.forEach(app=>{
+  const card = document.createElement("article");
+  card.className = "app";
+
+  const top = document.createElement("div");
+  top.className = "app-top";
+
+  const icon = document.createElement("div");
+  icon.className = "app-icon";
+
+  if(app.icon_url){
+   const img = document.createElement("img");
+   img.src = app.icon_url;
+   img.alt = "";
+   icon.appendChild(img);
+  }else{
+   icon.textContent = "📱";
+  }
+
+  const info = document.createElement("div");
+  const name = document.createElement("h3");
+  name.textContent = app.name;
+
+  const category = document.createElement("div");
+  category.className = "app-category";
+  category.textContent = t.types[app.category] || "";
+
+  info.append(name,category);
+  top.append(icon,info);
+
+  const description = document.createElement("p");
+  description.textContent = app.description || "";
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent = t.version + ": " + (app.version || "1.0");
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const download = document.createElement("button");
+  download.className = "primary";
+  download.textContent = app.download_url ? t.download : t.soon;
+  download.disabled = !app.download_url;
+  download.onclick = ()=>downloadApp(app.id);
+
+  const details = document.createElement("button");
+  details.className = "secondary";
+  details.textContent = "ⓘ";
+  details.onclick = ()=>showDetails(app.id);
+
+  actions.append(download,details);
+  card.append(top,description,meta,actions);
+  $("appGrid").appendChild(card);
+ });
 }
 
-// =================================
-// СТРАНИЦА ПРИЛОЖЕНИЯ
-// =================================
-
+// ПОДРОБНОСТИ
 function showDetails(id){
- const app=apps.find(item=>String(item.id)===String(id));
- if(!app)return;
+ const app = apps.find(item=>String(item.id) === String(id));
+ if(!app) return;
 
- const t=translations[language];
+ const t = translations[language];
+ const body = $("modalBody");
+ body.innerHTML = "";
 
- document.getElementById("modalBody").innerHTML=`
-  <div class="detail-icon">${app.icon}</div>
-  <h2>${escapeHTML(app.name)}</h2>
-  <div class="app-category">${t.types[app.category]}</div>
-  <div class="detail-text">
-   <p><b>${t.version}:</b> ${escapeHTML(app.version)}</p>
-   <p><b>${t.category}:</b> ${t.types[app.category]}</p>
-   <p><b>${t.description}:</b></p>
-   <p>${escapeHTML(language==="ru"?app.description:app.descriptionEn)}</p>
-  </div>
-  <button class="primary" style="width:100%;margin-top:15px"onclick="downloadApp('${app.id}')"
-     " ${app.download?"":"disabled"}>
-   ${app.download?t.download:t.soon}
-  </button>
-  <p class="notice">${t.unavailable}</p>
- `;
+ const title = document.createElement("h2");
+ title.textContent = app.name;
 
- document.getElementById("modal").classList.add("show");
+ if(app.icon_url){
+  const img = document.createElement("img");
+  img.className = "detail-icon";
+  img.src = app.icon_url;
+  img.alt = "";
+  body.appendChild(img);
+ }
+
+ const description = document.createElement("p");
+ description.className = "detail-text";
+ description.textContent = app.description || "";
+
+ const version = document.createElement("p");
+ version.className = "detail-text";
+ version.textContent = t.version + ": " + (app.version || "1.0");
+
+ const category = document.createElement("p");
+ category.className = "detail-text";
+ category.textContent = t.types[app.category] || "";
+
+ const download = document.createElement("button");
+ download.className = "primary";
+ download.style.width = "100%";
+ download.style.marginTop = "15px";
+ download.textContent = app.download_url ? t.download : t.soon;
+ download.disabled = !app.download_url;
+ download.onclick = ()=>downloadApp(app.id);
+
+ body.append(title,description,version,category,download);
+ $("modal").classList.add("show");
 }
 
 function closeModal(){
- document.getElementById("modal").classList.remove("show");
+ $("modal").classList.remove("show");
 }
 
-function closeOutside(event){
- if(event.target.id==="modal")closeModal();
-}
-
-// =================================
 // СКАЧИВАНИЕ
-// =================================
-
 function downloadApp(id){
- const app=apps.find(item=>String(item.id)===String(id));
- if(!app || !app.download){
+ const app = apps.find(item=>String(item.id) === String(id));
+
+ if(!app || !app.download_url){
   alert(translations[language].unavailable);
   return;
  }
 
- const link=document.createElement("a");
- link.href=app.download;
- link.download="";
- document.body.appendChild(link);
- link.click();
- link.remove();
+ window.open(app.download_url,"_blank","noopener");
 }
 
-// =================================
-// ЗАЩИТА ВЫВОДА ТЕКСТА
-// =================================
+// ЗАГРУЗКА ИЗ SUPABASE
+async function loadCrushApps(){
+ $("appGrid").innerHTML =
+  '<div class="empty">Загрузка каталога...</div>';
 
-function escapeHTML(text){
- return String(text).replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[char]));
+ const {data,error} = await supabaseClient
+  .from("apps")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.error("Supabase:",error);
+  $("appGrid").innerHTML =
+   '<div class="empty">Не удалось загрузить каталог. Обнови страницу.</div>';
+  return;
+ }
+
+ apps = (data || []).filter(app=>
+  ["files","installers","certificates"].includes(app.category)
+ );
+
+ renderApps();
 }
 
+// СОБЫТИЯ
+$("langBtn").addEventListener("click",toggleLanguage);
+
+document.querySelectorAll(".category").forEach(button=>{
+ button.addEventListener("click",()=>{
+  setCategory(button.dataset.cat);
+ });
+});
+
+$("search").addEventListener("input",renderApps);
+$("closeModal").addEventListener("click",closeModal);
+
+$("modal").addEventListener("click",event=>{
+ if(event.target === $("modal")) closeModal();
+});
+
+// ЗАПУСК
 updateLanguage();
-
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://edxpxebtgpkqpmwsmiis.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fXABuyxLWeUZBfIMVffMKw_OeUpeZsG";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-
-
-<script>
-async function loadCrushApps() {
-  const { data, error } = await supabaseClient
-    .from("apps")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Ошибка Supabase:", error);
-    return;
-  }
-
-  const databaseApps = (data || []).map(app => {
-    const category = ["games", "apps", "ipa"].includes(
-      (app.category || "").toLowerCase()
-    ) ? app.category.toLowerCase() : "apps";
-
-    return {
-      id: "db-" + app.id,
-      name: app.name,
-      icon: "📱",
-      icon_url: app.icon_url,
-      category: category,
-      version: app.version || "1.0",
-      description: app.description || "",
-      descriptionEn: app.description || "",
-      download: app.download_url || "",
-      featured: false
-    };
-  });
-
-  apps = apps.filter(app => !String(app.id).startsWith("db-"));
-  apps.push(...databaseApps);
-
-  renderApps();
-}
-
 loadCrushApps();
 </script>
-
 
 </body>
 </html>
