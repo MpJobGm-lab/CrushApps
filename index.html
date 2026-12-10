@@ -543,7 +543,8 @@ function renderApps(){
    <p>${escapeHTML(language==="ru"?app.description:app.descriptionEn)}</p>
    <div class="meta">${t.version}: ${escapeHTML(app.version)}</div>
    <div class="actions">
-    <button class="primary" onclick="downloadApp(${app.id})" ${app.download?"":"disabled"}>
+    <button class="primary"onclick="downloadApp('${app.id}')"
+    " ${app.download?"":"disabled"}>
      ${app.download?t.download:t.soon}
     </button>
     <button class="secondary" onclick="showDetails(${app.id})">ⓘ</button>
@@ -557,7 +558,7 @@ function renderApps(){
 // =================================
 
 function showDetails(id){
- const app=apps.find(item=>item.id===id);
+ const app=apps.find(item=>String(item.id)===String(id));;
  if(!app)return;
 
  const t=translations[language];
@@ -572,8 +573,8 @@ function showDetails(id){
    <p><b>${t.description}:</b></p>
    <p>${escapeHTML(language==="ru"?app.description:app.descriptionEn)}</p>
   </div>
-  <button class="primary" style="width:100%;margin-top:15px"
-   onclick="downloadApp(${app.id})" ${app.download?"":"disabled"}>
+  <button class="primary" style="width:100%;margin-top:15px"onclick="downloadApp('${app.id}')"
+     " ${app.download?"":"disabled"}>
    ${app.download?t.download:t.soon}
   </button>
   <p class="notice">${t.unavailable}</p>
